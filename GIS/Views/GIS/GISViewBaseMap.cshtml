@@ -1,0 +1,93 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "GIS BaseMap";
+    ViewData["PageName"] = "India – Multiple Layers";
+}
+
+<link rel="stylesheet" href="https://js.arcgis.com/4.29/esri/themes/light/main.css" />
+
+<div class="content-wrapper">
+    <div id="mapDiv" style="height:100vh; width:100%;"></div>
+</div>
+
+@section Scripts{
+    <script type="module">
+        import Map from "https://js.arcgis.com/4.29/@@arcgis/core/Map.js";
+        import MapView from "https://js.arcgis.com/4.29/@@arcgis/core/views/MapView.js";
+        import FeatureLayer from "https://js.arcgis.com/4.29/@@arcgis/core/layers/FeatureLayer.js";
+
+        // 1️⃣ Create Map
+        const map = new Map({
+            basemap: "streets-navigation-vector"
+        });
+
+        // 2️⃣ Create View
+        const view = new MapView({
+            container: "mapDiv",
+            map: map,
+            center: [77.2090, 28.6139], // Delhi
+            zoom: 6
+        });
+
+        // 3️⃣ India States (Polygon)
+        const statesLayer = new FeatureLayer({
+            title: "Indian States",
+            url: "https://services2.arcgis.com/fQDJ6zNJPJ0yhFjv/ArcGIS/rest/services/IND_AdminBoundary/FeatureServer/1",
+            renderer: {
+                type: "simple",
+                symbol: {
+                    type: "simple-line",
+                    color: "red",
+                    outline: { color: "red", width: 1.5 }
+                }
+            },
+            popupTemplate: {
+                title: "{STATE_NAME}",
+                content: "State Code: {STATE_CODE}"
+            }
+        });
+
+        // 4️⃣ India Districts (Polygon)
+        const districtsLayer = new FeatureLayer({
+            title: "Districts",
+            url: "https://services2.arcgis.com/fQDJ6zNJPJ0yhFjv/ArcGIS/rest/services/IND_AdminBoundary/FeatureServer/2",
+            renderer: {
+                type: "simple",
+                symbol: {
+                    type: "simple-line",
+                    color: "red",
+                    outline: { color: "red", width: 0.8 }
+                }
+            },
+            visible: false // start hidden
+        });
+
+        // 5️⃣ Major Roads (Line)
+        const roadsLayer = new FeatureLayer({
+            title: "Major Roads",
+            url: "https://services-eu1.arcgis.com/VLS4YRHk16QbZQBX/arcgis/rest/services/Public%20Roads/FeatureServer/0",
+            renderer: {
+                type: "simple",
+                symbol: {
+                    type: "simple-line",
+                    color: "red",
+                    width: 2.5
+                }
+            }
+        });
+
+        // 6️⃣ Add Layers (Order Matters)
+        map.addMany([
+            statesLayer,    // bottom
+            districtsLayer,
+            roadsLayer      // top
+        ]);
+
+        // 7️⃣ Zoom to States Layer
+        statesLayer.when(() => {
+            view.goTo(statesLayer.fullExtent);
+        });
+    </script>
+}
+
+
